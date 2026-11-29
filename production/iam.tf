@@ -870,11 +870,11 @@ data "aws_iam_policy_document" "lambda_cloudwatch" {
       "firehose:PutRecordBatch",
     ]
     resources = [
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_log_error_alert.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_metric_alarm.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_rds_control.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_schedule_ecs_maintenance.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_execute_ecs_force_deployment.function_name].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-log-error-alert"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-metric-alarm"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-rds-control"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-schedule-ecs-maintenance"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-execute-ecs-force-deployment"].arn,
     ]
   }
 }
@@ -973,11 +973,11 @@ data "aws_iam_policy_document" "lambda_rds_control" {
       "firehose:PutRecordBatch",
     ]
     resources = [
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_log_error_alert.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_metric_alarm.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_rds_control.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_schedule_ecs_maintenance.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_execute_ecs_force_deployment.function_name].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-log-error-alert"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-metric-alarm"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-rds-control"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-schedule-ecs-maintenance"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-execute-ecs-force-deployment"].arn,
     ]
   }
 }
@@ -1104,11 +1104,11 @@ data "aws_iam_policy_document" "lambda_schedule_ecs_maintenance" {
       "firehose:PutRecordBatch",
     ]
     resources = [
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_log_error_alert.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_metric_alarm.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_rds_control.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_schedule_ecs_maintenance.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_execute_ecs_force_deployment.function_name].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-log-error-alert"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-metric-alarm"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-rds-control"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-schedule-ecs-maintenance"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-execute-ecs-force-deployment"].arn,
     ]
   }
 }
@@ -1205,11 +1205,11 @@ data "aws_iam_policy_document" "lambda_execute_ecs_force_deployment" {
       "firehose:PutRecordBatch",
     ]
     resources = [
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_log_error_alert.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_metric_alarm.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_rds_control.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_schedule_ecs_maintenance.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_execute_ecs_force_deployment.function_name].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-log-error-alert"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-metric-alarm"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-rds-control"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-schedule-ecs-maintenance"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-execute-ecs-force-deployment"].arn,
     ]
   }
 }
@@ -1290,11 +1290,11 @@ data "aws_iam_policy_document" "eventbridge_scheduler_maintenance_ecs" {
       "firehose:PutRecordBatch",
     ]
     resources = [
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_log_error_alert.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_metric_alarm.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_rds_control.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_schedule_ecs_maintenance.function_name].arn,
-      aws_kinesis_firehose_delivery_stream.lambda_logs[aws_lambda_function.lambda_execute_ecs_force_deployment.function_name].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-log-error-alert"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-cwt-metric-alarm"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-rds-control"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-schedule-ecs-maintenance"].arn,
+      aws_kinesis_firehose_delivery_stream.lambda_logs["lmd-execute-ecs-force-deployment"].arn,
     ]
   }
 }
