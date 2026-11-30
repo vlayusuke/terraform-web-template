@@ -122,7 +122,9 @@ backend "s3" {
 }
 ```
 
-に指定されている`bucket`ディレクティブと同じ名称のS3バケットを作成します。さらに、作成したS3バケットには、`key`プレフィックスを作成してください。Terraformコマンドの実行時には、作成した`key`プレフィックス内に`example-environment.terraform.tfstate`ファイルが作成されます。
+で設定している`bucket`ディレクティブと同じ名称のS3バケットを作成します(このS3バケットはTerraform管理外となります)。
+
+また、作成したS3バケットには、`key`プレフィックスを作成してください。Terraformコマンドの実行時には、作成した`key`プレフィックス内に`example-environment.terraform.tfstate`ファイルが作成されます。
 
 > 注意: `audit/terraform.tf`のバックエンド設定では、Terraformの`data`や`output`を使って`bucket`名を動的に解決できません。`terraform init`コマンド実行時に`-backend-config="bucket=..."`引数を用いて、明示的にS3バケット名を指定してください。
 
@@ -189,7 +191,7 @@ dig +noall +answer {env}.app.example.org. ns
 
 ## コスト
 
-本テンプレートのすべての環境を構築した場合のコスト内訳は、以下のドキュメントを参照してください。
+本テンプレートのすべての環境の、AWSリソースを構築した場合のコスト内訳は、以下のドキュメントを参照してください。
 
 - [AWS Cost Estimation for terraform-web-template](./aws-cost-estimation.md)
 
