@@ -1326,6 +1326,72 @@ resource "aws_cloudwatch_metric_alarm" "synthetics_canary_check_input_top_page_f
 
 
 # ================================================================================
+# Amazon CloudWatch Metrics for Amazon Cognito
+# ================================================================================
+resource "aws_cloudwatch_metric_alarm" "cognito_user_pool_sign_in_failed" {
+  alarm_name          = "${local.project}-${local.env}-cwt-cog-user-pool-sign-in-failed-alarm"
+  alarm_description   = "Alarm when Cognito User Pool Sign In Failed exceeds 1"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "SignInFailed"
+  namespace           = "AWS/Cognito"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+  datapoints_to_alarm = 1
+
+  dimensions = {
+    UserPool = aws_cognito_user_pool.main.id
+    ClientId = aws_cognito_user_pool_client.main.id
+  }
+
+  alarm_actions = [
+    aws_sns_topic.metric_alarm.arn,
+  ]
+
+  ok_actions = [
+    aws_sns_topic.metric_alarm.arn,
+  ]
+
+  tags = {
+    Name = "${local.project}-${local.env}-cwt-cgt-user-pool-sign-in-failed-alarm"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "cognito_user_pool_sign_in_success" {
+  alarm_name          = "${local.project}-${local.env}-cwt-cog-user-pool-sign-in-success-alarm"
+  alarm_description   = "Alarm when Cognito User Pool Sign In Success is less than 90%"
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = "SignInSuccess"
+  namespace           = "AWS/Cognito"
+  period              = 300
+  statistic           = "Average"
+  threshold           = 90
+  treat_missing_data  = "notBreaching"
+  datapoints_to_alarm = 1
+
+  dimensions = {
+    UserPool = aws_cognito_user_pool.main.id
+    ClientId = aws_cognito_user_pool_client.main.id
+  }
+
+  alarm_actions = [
+    aws_sns_topic.metric_alarm.arn,
+  ]
+
+  ok_actions = [
+    aws_sns_topic.metric_alarm.arn,
+  ]
+
+  tags = {
+    Name = "${local.project}-${local.env}-cwt-cgt-user-pool-sign-in-success-alarm"
+  }
+}
+
+
+# ================================================================================
 # Amazon CloudFront Access Logs V2 to S3 via Amazon CloudWatch Log Delivery
 # ================================================================================
 resource "aws_cloudwatch_log_delivery_source" "cloudfront_access_logs_v2" {
