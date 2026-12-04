@@ -58,9 +58,9 @@ Pythonのバージョンは、macOS上で[Homebrew](https://brew.sh/)を用い�
 | Environment | Resources  | Notice           |
 | :---------- | ---------: | :--------------- |
 | root        |         5  | N/A              |
-| develop     |       659  | N/A              |
-| staging     |       659  | N/A              |
-| production  |       659  | N/A              |
+| develop     |       673  | N/A              |
+| staging     |       673  | N/A              |
+| production  |       673  | N/A              |
 | audit       |       138  | Each AWS account |
 
 ## 環境構築をする際の注意事項
