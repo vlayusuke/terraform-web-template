@@ -40,6 +40,7 @@ data "aws_iam_policy_document" "efs_filesystem_policy" {
       "elasticfilesystem:ClientMount",
       "elasticfilesystem:ClientWrite",
       "elasticfilesystem:ClientRootAccess",
+      "elasticfilesystem:ListTagsForResource",
     ]
     resources = [
       aws_efs_file_system.main.arn,
