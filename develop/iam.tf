@@ -535,6 +535,7 @@ data "aws_iam_policy_document" "ecs_task" {
       "elasticfilesystem:ClientMount",
       "elasticfilesystem:ClientRead",
       "elasticfilesystem:ClientWrite",
+      "elasticfilesystem:ListTagsForResource",
     ]
     resources = [
       aws_efs_file_system.main.arn,
