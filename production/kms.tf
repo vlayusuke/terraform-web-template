@@ -374,6 +374,27 @@ data "aws_iam_policy_document" "elasticache_kms_policy" {
   }
 
   statement {
+    sid    = "SecretsManagerKMS"
+    effect = "Allow"
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:GenerateDataKey*",
+      "kms:DescribeKey",
+    ]
+    resources = [
+      aws_kms_key.elasticache.arn,
+    ]
+
+    principals {
+      type = "Service"
+      identifiers = [
+        "secretsmanager.amazonaws.com",
+      ]
+    }
+  }
+
+  statement {
     sid    = "AllowAccountAccess"
     effect = "Allow"
     actions = [
