@@ -19,6 +19,11 @@ resource "aws_elasticache_replication_group" "redis" {
   notification_topic_arn     = aws_sns_topic.event_notifications.arn
   auto_minor_version_upgrade = true
   apply_immediately          = true
+  at_rest_encryption_enabled = true
+  kms_key_id                 = aws_kms_key.elasticache.arn
+  transit_encryption_enabled = true
+  transit_encryption_mode    = "preferred"
+  auth_token                 = random_password.elasticache_auth_token.result
 
   log_delivery_configuration {
     log_format       = "json"
@@ -35,6 +40,7 @@ resource "aws_elasticache_replication_group" "redis" {
     aws_kms_key.elasticache,
     aws_elasticache_parameter_group.redis,
     aws_elasticache_subnet_group.redis,
+    aws_secretsmanager_secret_version.elasticache_auth_token,
   ]
 
   tags = {
