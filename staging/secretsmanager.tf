@@ -72,3 +72,29 @@ resource "aws_secretsmanager_secret_rotation" "mysql" {
   secret_id        = aws_rds_cluster.aurora.master_user_secret[0].secret_arn
   rotation_enabled = false
 }
+
+
+# ===============================================================================
+# Amazon ElastiCache Auth Token
+# ===============================================================================
+resource "random_password" "elasticache_auth_token" {
+  length           = 32
+  special          = true
+  override_special = "/@\"-"
+}
+
+resource "aws_secretsmanager_secret" "elasticache_auth_token" {
+  name                    = "${local.project}-${local.env}-elc-redis-auth-token"
+  recovery_window_in_days = 7
+  description             = "Auth token for ${local.project}-${local.env} ElastiCache Redis cluster"
+  kms_key_id              = aws_kms_key.elasticache.id
+
+  tags = {
+    Name = "${local.project}-${local.env}-elc-redis-auth-token"
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "elasticache_auth_token" {
+  secret_id     = aws_secretsmanager_secret.elasticache_auth_token.id
+  secret_string = random_password.elasticache_auth_token.result
+}
