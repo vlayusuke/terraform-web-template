@@ -73,6 +73,8 @@ resource "aws_cognito_user_pool_client" "main" {
   ]
 }
 
+# Google Identity Provider Configuration
+# https://docs.aws.amazon.com/ja_jp/cognito/latest/developerguide/google.html
 resource "aws_cognito_identity_provider" "google" {
   user_pool_id  = aws_cognito_user_pool.main.id
   provider_name = "Google"
