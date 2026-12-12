@@ -145,6 +145,98 @@ resource "aws_security_group" "vpce_sns" {
 
 
 # ===============================================================================
+# Security Group for VPC Endpoint (CloudWatch Logs)
+# ===============================================================================
+resource "aws_security_group" "vpce_cloudwatch_logs" {
+  name        = "${local.project}-${local.env}-sgr-vpce-cloudwatch-logs"
+  description = "Security Group for Amazon CloudWatch Logs VPC EndPoint"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description = "Allow HTTPS traffic from ECS Fargate Security Groups"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    security_groups = [
+      aws_security_group.fargate_app.id,
+      aws_security_group.fargate_cron.id,
+      aws_security_group.fargate_queue.id,
+    ]
+  }
+
+  ingress {
+    description = "Allow HTTPS traffic from EC2 Bastion and EIC"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    security_groups = [
+      aws_security_group.bastion.id,
+      aws_security_group.eic.id,
+    ]
+  }
+
+  egress {
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
+    cidr_blocks = [
+      local.default_gateway_cidr,
+    ]
+  }
+
+  tags = {
+    Name = "${local.project}-${local.env}-sgr-vpce-cloudwatch-logs"
+  }
+}
+
+
+# ===============================================================================
+# Security Group for VPC Endpoint (Secrets Manager)
+# ===============================================================================
+resource "aws_security_group" "vpce_secretsmanager" {
+  name        = "${local.project}-${local.env}-sgr-vpce-secretsmanager"
+  description = "Security Group for AWS Secrets Manager VPC EndPoint"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    description = "Allow HTTPS traffic from ECS Fargate Security Groups"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    security_groups = [
+      aws_security_group.fargate_app.id,
+      aws_security_group.fargate_cron.id,
+      aws_security_group.fargate_queue.id,
+    ]
+  }
+
+  ingress {
+    description = "Allow HTTPS traffic from EC2 Bastion and EIC"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    security_groups = [
+      aws_security_group.bastion.id,
+      aws_security_group.eic.id,
+    ]
+  }
+
+  egress {
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
+    cidr_blocks = [
+      local.default_gateway_cidr,
+    ]
+  }
+
+  tags = {
+    Name = "${local.project}-${local.env}-sgr-vpce-secretsmanager"
+  }
+}
+
+
+# ===============================================================================
 # Security Group for AWS Fargate (app)
 # ===============================================================================
 resource "aws_security_group" "fargate_app" {
