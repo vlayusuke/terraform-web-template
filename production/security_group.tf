@@ -145,7 +145,7 @@ resource "aws_security_group" "vpce_sns" {
 
 
 # ===============================================================================
-# Security Group for VPC Endpoint (CloudWatch Logs)
+# Security Group for VPC Endpoint (Amazon CloudWatch Logs)
 # ===============================================================================
 resource "aws_security_group" "vpce_cloudwatch_logs" {
   name        = "${local.project}-${local.env}-sgr-vpce-cloudwatch-logs"
@@ -165,7 +165,7 @@ resource "aws_security_group" "vpce_cloudwatch_logs" {
   }
 
   ingress {
-    description = "Allow HTTPS traffic from EC2 Bastion and EIC"
+    description = "Allow HTTPS traffic from EC2 Bastion and EC2 Instance Connect Endpoint"
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
@@ -191,7 +191,7 @@ resource "aws_security_group" "vpce_cloudwatch_logs" {
 
 
 # ===============================================================================
-# Security Group for VPC Endpoint (Secrets Manager)
+# Security Group for VPC Endpoint (AWS Secrets Manager)
 # ===============================================================================
 resource "aws_security_group" "vpce_secretsmanager" {
   name        = "${local.project}-${local.env}-sgr-vpce-secretsmanager"
@@ -211,7 +211,7 @@ resource "aws_security_group" "vpce_secretsmanager" {
   }
 
   ingress {
-    description = "Allow HTTPS traffic from EC2 Bastion and EIC"
+    description = "Allow HTTPS traffic from EC2 Bastion and EC2 Instance Connect Endpoint"
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
@@ -394,7 +394,7 @@ resource "aws_security_group" "aurora" {
   }
 
   ingress {
-    description = "Allow MySQL traffic from Amazon EC2 Instance Connector Endpoint Security Group"
+    description = "Allow MySQL traffic from Amazon EC2 Instance Connect Endpoint Security Group"
     protocol    = "tcp"
     from_port   = 3306
     to_port     = 3306
@@ -404,7 +404,7 @@ resource "aws_security_group" "aurora" {
   }
 
   ingress {
-    description = "Allow SSH traffic from Amazon EC2 Instance Connector Endpoint Security Group"
+    description = "Allow SSH traffic from Amazon EC2 Instance Connect Endpoint Security Group"
     protocol    = "tcp"
     from_port   = 22
     to_port     = 22
@@ -477,7 +477,7 @@ resource "aws_security_group" "redis" {
   }
 
   ingress {
-    description = "Allow Redis traffic from Amazon EC2 Instance Connector Endpoint Security Group"
+    description = "Allow Redis traffic from Amazon EC2 Instance Connect Endpoint Security Group"
     protocol    = "tcp"
     from_port   = 6379
     to_port     = 6379
@@ -569,11 +569,11 @@ resource "aws_security_group" "bastion" {
 
 
 # ================================================================================
-# Security Group for EC2 Instance Connector Endpoint
+# Security Group for EC2 Instance Connect Endpoint
 # ================================================================================
 resource "aws_security_group" "eic" {
   name        = "${local.project}-${local.env}-sgr-eic"
-  description = "Security Group for ${local.project}-${local.env} EC2 Instance Connector Endpoint"
+  description = "Security Group for ${local.project}-${local.env} EC2 Instance Connect Endpoint"
   vpc_id      = aws_vpc.main.id
 
   ingress {
