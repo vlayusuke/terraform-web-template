@@ -35,6 +35,40 @@ resource "aws_sns_topic_policy" "metric_alarm" {
 
 data "aws_iam_policy_document" "metric_alarm" {
   statement {
+    sid    = "CloudWatchAlarmPublish"
+    effect = "Allow"
+    actions = [
+      "sns:Publish",
+    ]
+    resources = [
+      aws_sns_topic.metric_alarm.arn,
+    ]
+
+    principals {
+      type = "Service"
+      identifiers = [
+        "cloudwatch.amazonaws.com",
+      ]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values = [
+        data.aws_caller_identity.current.account_id,
+      ]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values = [
+        "arn:aws:cloudwatch:${local.region}:${data.aws_caller_identity.current.account_id}:alarm:${local.project}-${local.env}-*",
+      ]
+    }
+  }
+
+  statement {
     sid    = "SNSAccess"
     effect = "Allow"
     actions = [
