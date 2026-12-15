@@ -51,34 +51,18 @@ data "aws_iam_policy_document" "github_actions_deploy_assume" {
     }
 
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${local.repository_name}/*",
-      ]
-    }
-  }
-
-  statement {
-    sid    = "OIDCFederateRef"
-    effect = "Allow"
-    actions = [
-      "sts:AssumeRoleWithWebIdentity",
-    ]
-
-    principals {
-      type = "Federated"
-      identifiers = [
-        "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com",
+        "repo:${local.repository}:ref:refs/heads/main",
       ]
     }
 
     condition {
-      test     = "StringLike"
-      variable = "token.actions.githubusercontent.com:sub"
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
       values = [
-        "repo:${local.repository_name}:ref:refs/heads/main",
-        "repo:${local.repository_name}:ref:refs/heads/*",
+        "sts.amazonaws.com",
       ]
     }
   }
@@ -186,8 +170,42 @@ data "aws_iam_policy_document" "github_actions_deploy" {
     resources = [
       "arn:aws:s3:::${local.project}-${local.env}-*",
       "arn:aws:s3:::${local.project}-${local.env}-*/*",
-      "arn:aws:s3:::v-terraform-*",
-      "arn:aws:s3:::v-terraform-*/*",
+    ]
+  }
+
+  statement {
+    sid    = "TerraformStateBucket"
+    effect = "Allow"
+    actions = [
+      "s3:ListBucket",
+    ]
+    resources = [
+      "arn:aws:s3:::v-terraform-web-template-dev",
+    ]
+  }
+
+  statement {
+    sid    = "TerraformState"
+    effect = "Allow"
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+    ]
+    resources = [
+      "arn:aws:s3:::v-terraform-web-template-dev/state/development.terraform.tfstate",
+    ]
+  }
+
+  statement {
+    sid    = "TerraformStateLock"
+    effect = "Allow"
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+    ]
+    resources = [
+      "arn:aws:s3:::v-terraform-web-template-dev/state/development.terraform.tfstate.tflock",
     ]
   }
 
@@ -260,34 +278,18 @@ data "aws_iam_policy_document" "github_actions_backup_assume" {
     }
 
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${local.repository_name}/*",
-      ]
-    }
-  }
-
-  statement {
-    sid    = "OIDCFederateRef"
-    effect = "Allow"
-    actions = [
-      "sts:AssumeRoleWithWebIdentity",
-    ]
-
-    principals {
-      type = "Federated"
-      identifiers = [
-        "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com",
+        "repo:${local.repository}:ref:refs/heads/main",
       ]
     }
 
     condition {
-      test     = "StringLike"
-      variable = "token.actions.githubusercontent.com:sub"
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
       values = [
-        "repo:${local.repository_name}:ref:refs/heads/main",
-        "repo:${local.repository_name}:ref:refs/heads/*",
+        "sts.amazonaws.com",
       ]
     }
   }
@@ -321,15 +323,10 @@ data "aws_iam_policy_document" "github_actions_backup" {
     sid    = "S3Access"
     effect = "Allow"
     actions = [
-      "s3:ListAllMyBuckets",
-      "s3:ListBucket",
-      "s3:GetObject",
       "s3:PutObject",
-      "s3:DeleteObject",
     ]
     resources = [
-      "arn:aws:s3:::${local.project}-*-*",
-      "arn:aws:s3:::${local.project}-*-*/*",
+      "${aws_s3_bucket.source_backup_osaka.arn}/${split("/", local.repository)[1]}.zip",
     ]
   }
 }
@@ -2264,7 +2261,7 @@ data "aws_iam_policy_document" "cloudwatch_logs_to_amazon_data_firehose" {
       [for key in local.fargate_nginx_cloudwatch_log_group : aws_cloudwatch_log_group.fargate_nginx[key].arn],
       [for key in local.aurora_cloudwatch_log_group : aws_cloudwatch_log_group.rds[key].arn],
       [aws_cloudwatch_log_group.elasticache.arn],
-      [for key in local.lambda_functions : aws_cloudwatch_log_group.lambda_functions[key].arn],
+      [for key in local.lambda_functions : aws_cloudwatch_log_group.lambda_runtime[key].arn],
       [aws_cloudwatch_log_group.ses.arn],
       [aws_cloudwatch_log_group.sns.arn],
       [aws_cloudwatch_log_group.adf.arn],
@@ -2328,11 +2325,39 @@ data "aws_iam_policy_document" "cloudwatch_synthetics" {
       "logs:PutLogEvents",
     ]
     resources = [
-      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/cwssyn-${aws_synthetics_canary.check_access_top_page.name}-*",
-      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/cwssyn-${aws_synthetics_canary.check_access_top_page.name}-*:log-stream:*",
-      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/cwssyn-${aws_synthetics_canary.check_input_top_page.name}-*",
-      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/cwssyn-${aws_synthetics_canary.check_input_top_page.name}-*:log-stream:*",
+      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/cwsyn-${local.project}-${local.env}-cwt-syn-check-access-top-page-*",
+      "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/cwsyn-${local.project}-${local.env}-cwt-syn-check-input-top-page-*",
     ]
+  }
+
+  statement {
+    sid    = "ListBuckets"
+    effect = "Allow"
+    actions = [
+      "s3:ListAllMyBuckets",
+    ]
+    resources = [
+      "*",
+    ]
+  }
+
+  statement {
+    sid    = "PublishSyntheticsMetrics"
+    effect = "Allow"
+    actions = [
+      "cloudwatch:PutMetricData",
+    ]
+    resources = [
+      "*",
+    ]
+
+    condition {
+      test     = "StringEquals"
+      variable = "cloudwatch:namespace"
+      values = [
+        "CloudWatchSynthetics",
+      ]
+    }
   }
 
   statement {
