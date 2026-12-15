@@ -23,6 +23,11 @@ resource "aws_cloudfront_distribution" "main" {
     domain_name = aws_lb.main_external.dns_name
     origin_id   = aws_lb.main_external.name
 
+    custom_header {
+      name  = "X-Origin-Verify"
+      value = var.cloudfront_origin_header_value
+    }
+
     custom_origin_config {
       http_port                = 80
       https_port               = 443
