@@ -1,7 +1,6 @@
 import cf from 'cloudfront';
 
-const kvsId = 'key_value_store_id';
-const kvs = cf.kvs(kvsId);
+const kvs = cf.kvs();
 
 async function handler(event) {
   const request = event.request;
@@ -11,20 +10,26 @@ async function handler(event) {
     return __unauthorizedResponse();
   }
 
-  const decoded = atob(headers.authorization.value.slice(6));
-  const parts = decoded.split(':');
-  const username = parts[0];
-  const password = parts.slice(1).join(':');
-
-  let expected;
-
+  let decoded;
   try {
-    expected = await kvs.get(username);
+    decoded = atob(headers.authorization.value.slice(6));
   } catch (error) {
     return __unauthorizedResponse();
   }
 
-  if (password !== expected) {
+  const separator = decoded.indexOf(':');
+  if (separator < 0) {
+    return __unauthorizedResponse();
+  }
+
+  const expectedUsername = await kvs.get('basic_auth_username');
+  const expectedPassword = await kvs.get('basic_auth_password');
+
+  if (!expectedUsername || !expectedPassword) {
+    throw new Error('Basic authentication credentials are not configured');
+  }
+
+  if (decoded.slice(0, separator) !== expectedUsername || decoded.slice(separator + 1) !== expectedPassword) {
     return __unauthorizedResponse();
   }
 
