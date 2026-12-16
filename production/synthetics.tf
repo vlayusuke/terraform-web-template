@@ -25,11 +25,12 @@ resource "aws_synthetics_group_association" "check_input_top_page" {
 # ===============================================================================
 resource "aws_synthetics_canary" "check_access_top_page" {
   name                     = "${local.project}-${local.env}-cwt-syn-check-access-top-page"
-  artifact_s3_location     = aws_s3_bucket.synthetics_artifacts.arn
+  artifact_s3_location     = "s3://${aws_s3_bucket.synthetics_results.bucket}/canary/results/"
   execution_role_arn       = aws_iam_role.cloudwatch_synthetics.arn
   handler                  = "function.canary_handler"
   runtime_version          = "syn-python-selenium-11.1"
   zip_file                 = data.archive_file.canary_check_access_top_page.output_path
+  start_canary             = true
   success_retention_period = 31
   failure_retention_period = 31
   kms_key_arn              = aws_kms_key.synthetics.arn
@@ -50,11 +51,15 @@ resource "aws_synthetics_canary" "check_access_top_page" {
     active_tracing     = false
     timeout_in_seconds = 60
     ephemeral_storage  = 2048
+    environment_variables = {
+      TARGET_URL = "https://${local.domain}/"
+    }
   }
 
   depends_on = [
-    aws_s3_bucket.synthetics_artifacts,
+    aws_s3_bucket.synthetics_results,
     aws_kms_key.synthetics,
+    aws_iam_role_policy_attachment.cloudwatch_synthetics,
   ]
 
   tags = {
@@ -64,8 +69,12 @@ resource "aws_synthetics_canary" "check_access_top_page" {
 
 data "archive_file" "canary_check_access_top_page" {
   type        = "zip"
-  source_dir  = "${path.cwd}/files/canary/canary-check-access-top-page"
-  output_path = "${path.module}/artifacts/canary-check-access-top-page.zip"
+  output_path = "${path.module}/artifacts/canary-check-access-top-page-${filesha256("${path.module}/files/canary/canary-check-access-top-page/function.py")}.zip"
+
+  source {
+    content  = file("${path.module}/files/canary/canary-check-access-top-page/function.py")
+    filename = "python/function.py"
+  }
 }
 
 
@@ -74,11 +83,12 @@ data "archive_file" "canary_check_access_top_page" {
 # ===============================================================================
 resource "aws_synthetics_canary" "check_input_top_page" {
   name                     = "${local.project}-${local.env}-cwt-syn-check-input-top-page"
-  artifact_s3_location     = aws_s3_bucket.synthetics_artifacts.arn
+  artifact_s3_location     = "s3://${aws_s3_bucket.synthetics_results.bucket}/canary/results/"
   execution_role_arn       = aws_iam_role.cloudwatch_synthetics.arn
   handler                  = "function.canary_handler"
   runtime_version          = "syn-python-selenium-11.1"
   zip_file                 = data.archive_file.canary_check_input_top_page.output_path
+  start_canary             = true
   success_retention_period = 31
   failure_retention_period = 31
   kms_key_arn              = aws_kms_key.synthetics.arn
@@ -99,11 +109,15 @@ resource "aws_synthetics_canary" "check_input_top_page" {
     active_tracing     = false
     timeout_in_seconds = 60
     ephemeral_storage  = 2048
+    environment_variables = {
+      TARGET_URL = "https://${local.domain}/"
+    }
   }
 
   depends_on = [
-    aws_s3_bucket.synthetics_artifacts,
+    aws_s3_bucket.synthetics_results,
     aws_kms_key.synthetics,
+    aws_iam_role_policy_attachment.cloudwatch_synthetics,
   ]
 
   tags = {
@@ -113,6 +127,10 @@ resource "aws_synthetics_canary" "check_input_top_page" {
 
 data "archive_file" "canary_check_input_top_page" {
   type        = "zip"
-  source_dir  = "${path.cwd}/files/canary/canary-check-input-top-page"
-  output_path = "${path.module}/artifacts/canary-check-input-top-page.zip"
+  output_path = "${path.module}/artifacts/canary-check-input-top-page-${filesha256("${path.module}/files/canary/canary-check-input-top-page/function.py")}.zip"
+
+  source {
+    content  = file("${path.module}/files/canary/canary-check-input-top-page/function.py")
+    filename = "python/function.py"
+  }
 }
