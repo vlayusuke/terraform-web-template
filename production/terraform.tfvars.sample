@@ -11,6 +11,7 @@ dockerhub_username = ""
 dockerhub_password = ""
 
 # Amazon CloudFront Key-Value Store Settings
+# Set TF_VAR_cloudfront_origin_header_value outside this file; see README.
 basic_auth_username = ""
 basic_auth_password = ""
 
