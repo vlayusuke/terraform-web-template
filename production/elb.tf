@@ -97,6 +97,13 @@ resource "aws_lb_listener_rule" "main" {
     }
   }
 
+  condition {
+    http_header {
+      http_header_name = "X-Origin-Verify"
+      values           = concat([var.cloudfront_origin_header_value], var.cloudfront_origin_previous_header_values)
+    }
+  }
+
   action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.alb_external_tg.arn
@@ -105,6 +112,7 @@ resource "aws_lb_listener_rule" "main" {
   depends_on = [
     aws_lb_listener.alb_external_listener,
     aws_lb_target_group.alb_external_tg,
+    aws_cloudfront_distribution.main,
   ]
 
   tags = {
@@ -125,6 +133,13 @@ resource "aws_lb_listener_rule" "naked" {
       values = [
         "www.${local.domain}",
       ]
+    }
+  }
+
+  condition {
+    http_header {
+      http_header_name = "X-Origin-Verify"
+      values           = concat([var.cloudfront_origin_header_value], var.cloudfront_origin_previous_header_values)
     }
   }
 
