@@ -1,36 +1,14 @@
-from selenium import webdriver
 import logging
-import traceback
-import datetime
+import os
+from urllib.request import urlopen
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
-def top_page_monitoring():
-    browser = webdriver.Chrome()
-    browser.get('https://app.vlayusuke.net/')  # Replace with the actual URL you want to check
-    browser.save_screenshot(f'loaded_{datetime.datetime.now().strftime("%Y%m%d%H%M%S")}.png')
-    browser.quit()
-
 def canary_handler(event, context):
-    try:
-        logger.info("Starting Selenium script execution.")
-
-        top_page_monitoring()
-
-        logger.info("Selenium script executed successfully.")
-
-        return {
-            "statusCode": 200,
-            "message": 'Completed top page monitoring.'
-        }
-
-    except Exception as e:
-        logger.error(e)
-        logger.error(traceback.format_exc())
-
-        return {
-            "statusCode": 500,
-            "message": 'An error occurred at top page monitoring.'
-        }
+    url = os.environ["TARGET_URL"]
+    with urlopen(url, timeout=30) as response:
+        if not 200 <= response.status < 300:
+            raise RuntimeError(f"Top page returned HTTP {response.status}")
+    logger.info("Top page returned a successful HTTP response.")
