@@ -176,24 +176,39 @@ resource "aws_cloudwatch_log_group" "lambda_functions" {
   }
 }
 
+resource "aws_cloudwatch_log_group" "lambda_runtime" {
+  for_each          = local.lambda_functions
+  name              = "/aws/lambda/${each.key}"
+  retention_in_days = local.retention_in_days
+  log_group_class   = "STANDARD"
+
+  tags = {
+    Name = "/aws/lambda/${each.key}"
+  }
+}
+
 resource "aws_cloudwatch_log_stream" "lambda_functions" {
   for_each       = local.lambda_functions
   name           = "${local.project}-${local.env}-cwt-lmd-${each.key}-cwtstream"
-  log_group_name = aws_cloudwatch_log_group.lambda_functions[each.key].name
+  log_group_name = aws_cloudwatch_log_group.lambda_runtime[each.key].name
 }
 
 resource "aws_cloudwatch_log_subscription_filter" "lambda_functions_to_lambda" {
-  for_each        = local.lambda_functions
+  for_each        = setsubtract(local.lambda_functions, toset(["lmd-cwt-log-error-alert"]))
   name            = "${local.project}-${local.env}-cwt-${each.key}-to-lmd"
-  log_group_name  = aws_cloudwatch_log_group.lambda_functions[each.key].name
+  log_group_name  = aws_cloudwatch_log_group.lambda_runtime[each.key].name
   filter_pattern  = "ERROR"
   destination_arn = aws_lambda_function.lambda_log_error_alert.arn
+
+  depends_on = [
+    aws_lambda_permission.lambda_cloudwatch_app,
+  ]
 }
 
 resource "aws_cloudwatch_log_subscription_filter" "lambda_function_to_firehose" {
   for_each        = local.lambda_functions
   name            = "${local.project}-${local.env}-cwt-${each.key}-to-adf"
-  log_group_name  = aws_cloudwatch_log_group.lambda_functions[each.key].name
+  log_group_name  = aws_cloudwatch_log_group.lambda_runtime[each.key].name
   filter_pattern  = ""
   destination_arn = aws_kinesis_firehose_delivery_stream.lambda_logs[each.key].arn
   role_arn        = aws_iam_role.cloudwatch_logs_to_amazon_data_firehose.arn
@@ -722,8 +737,8 @@ resource "aws_cloudwatch_metric_alarm" "alb_healthy_host_count" {
   datapoints_to_alarm = 1
 
   dimensions = {
-    LoadBalancer = aws_lb.main_external.arn
-    TargetGroup  = aws_lb_target_group.alb_external_tg.arn
+    LoadBalancer = aws_lb.main_external.arn_suffix
+    TargetGroup  = aws_lb_target_group.alb_external_tg.arn_suffix
   }
 
   alarm_actions = [
@@ -753,8 +768,8 @@ resource "aws_cloudwatch_metric_alarm" "alb_un_healthy_host_count" {
   datapoints_to_alarm = 1
 
   dimensions = {
-    LoadBalancer = aws_lb.main_external.arn
-    TargetGroup  = aws_lb_target_group.alb_external_tg.arn
+    LoadBalancer = aws_lb.main_external.arn_suffix
+    TargetGroup  = aws_lb_target_group.alb_external_tg.arn_suffix
   }
 
   alarm_actions = [
@@ -784,8 +799,7 @@ resource "aws_cloudwatch_metric_alarm" "alb_rejected_connection" {
   datapoints_to_alarm = 2
 
   dimensions = {
-    LoadBalancer = aws_lb.main_external.arn
-    TargetGroup  = aws_lb_target_group.alb_external_tg.arn
+    LoadBalancer = aws_lb.main_external.arn_suffix
   }
 
   alarm_actions = [
@@ -806,7 +820,8 @@ resource "aws_cloudwatch_metric_alarm" "alb_rejected_connection" {
 # Amazon CloudWatch Metrics for Amazon RDS / Amazon Aurora
 # ===============================================================================
 resource "aws_cloudwatch_metric_alarm" "rds_cpu_high" {
-  alarm_name          = "${local.project}-${local.env}-cwt-rds-cpu-high-alarm"
+  count               = length(aws_rds_cluster_instance.aurora)
+  alarm_name          = "${local.project}-${local.env}-cwt-rds-cpu-high-${count.index + 1}-alarm"
   alarm_description   = "Alarm when Aurora CPUUtilization exceeds 80%"
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods  = 2
@@ -819,7 +834,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_cpu_high" {
   datapoints_to_alarm = 2
 
   dimensions = {
-    DBClusterIdentifier = aws_rds_cluster.aurora.id
+    DBInstanceIdentifier = aws_rds_cluster_instance.aurora[count.index].identifier
   }
 
   alarm_actions = [
@@ -831,12 +846,13 @@ resource "aws_cloudwatch_metric_alarm" "rds_cpu_high" {
   ]
 
   tags = {
-    Name = "${local.project}-${local.env}-cwt-rds-cpu-high-alarm"
+    Name = "${local.project}-${local.env}-cwt-rds-cpu-high-${count.index + 1}-alarm"
   }
 }
 
 resource "aws_cloudwatch_metric_alarm" "rds_memory_high" {
-  alarm_name          = "${local.project}-${local.env}-cwt-rds-memory-high-alarm"
+  count               = length(aws_rds_cluster_instance.aurora)
+  alarm_name          = "${local.project}-${local.env}-cwt-rds-memory-high-${count.index + 1}-alarm"
   alarm_description   = "Alarm when Aurora FreeableMemory is less than or equal to 256 MB"
   comparison_operator = "LessThanOrEqualToThreshold"
   evaluation_periods  = 2
@@ -849,7 +865,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_memory_high" {
   datapoints_to_alarm = 2
 
   dimensions = {
-    DBClusterIdentifier = aws_rds_cluster.aurora.id
+    DBInstanceIdentifier = aws_rds_cluster_instance.aurora[count.index].identifier
   }
 
   alarm_actions = [
@@ -861,12 +877,13 @@ resource "aws_cloudwatch_metric_alarm" "rds_memory_high" {
   ]
 
   tags = {
-    Name = "${local.project}-${local.env}-cwt-rds-memory-high-alarm"
+    Name = "${local.project}-${local.env}-cwt-rds-memory-high-${count.index + 1}-alarm"
   }
 }
 
 resource "aws_cloudwatch_metric_alarm" "rds_connections_high" {
-  alarm_name          = "${local.project}-${local.env}-cwt-rds-connections-high-alarm"
+  count               = length(aws_rds_cluster_instance.aurora)
+  alarm_name          = "${local.project}-${local.env}-cwt-rds-connections-high-${count.index + 1}-alarm"
   alarm_description   = "Alarm when Aurora DatabaseConnections is greater than or equal to 80% of max connections"
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods  = 2
@@ -879,7 +896,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_connections_high" {
   datapoints_to_alarm = 2
 
   dimensions = {
-    DBClusterIdentifier = aws_rds_cluster.aurora.id
+    DBInstanceIdentifier = aws_rds_cluster_instance.aurora[count.index].identifier
   }
 
   alarm_actions = [
@@ -891,7 +908,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_connections_high" {
   ]
 
   tags = {
-    Name = "${local.project}-${local.env}-cwt-rds-connections-high-alarm"
+    Name = "${local.project}-${local.env}-cwt-rds-connections-high-${count.index + 1}-alarm"
   }
 }
 
@@ -900,7 +917,8 @@ resource "aws_cloudwatch_metric_alarm" "rds_connections_high" {
 # Amazon CloudWatch Metrics for Amazon ElastiCache
 # ===============================================================================
 resource "aws_cloudwatch_metric_alarm" "elasticache_cpu_high" {
-  alarm_name          = "${local.project}-${local.env}-cwt-elc-cpu-high-alarm"
+  count               = aws_elasticache_replication_group.redis.num_cache_clusters
+  alarm_name          = "${local.project}-${local.env}-cwt-elc-cpu-high-${count.index + 1}-alarm"
   alarm_description   = "Alarm when ElastiCache CPUUtilization exceeds 80%"
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods  = 2
@@ -913,7 +931,8 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_cpu_high" {
   datapoints_to_alarm = 2
 
   dimensions = {
-    CacheClusterId = aws_elasticache_replication_group.redis.replication_group_id
+    CacheClusterId = sort(aws_elasticache_replication_group.redis.member_clusters)[count.index]
+    CacheNodeId    = "0001"
   }
 
   alarm_actions = [
@@ -925,12 +944,13 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_cpu_high" {
   ]
 
   tags = {
-    Name = "${local.project}-${local.env}-cwt-elc-cpu-high-alarm"
+    Name = "${local.project}-${local.env}-cwt-elc-cpu-high-${count.index + 1}-alarm"
   }
 }
 
 resource "aws_cloudwatch_metric_alarm" "elasticache_memory_high" {
-  alarm_name          = "${local.project}-${local.env}-cwt-elc-memory-high-alarm"
+  count               = aws_elasticache_replication_group.redis.num_cache_clusters
+  alarm_name          = "${local.project}-${local.env}-cwt-elc-memory-high-${count.index + 1}-alarm"
   alarm_description   = "Alarm when ElastiCache DatabaseMemoryUsagePercentage exceeds 80%"
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods  = 2
@@ -943,7 +963,8 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_memory_high" {
   datapoints_to_alarm = 2
 
   dimensions = {
-    CacheClusterId = aws_elasticache_replication_group.redis.replication_group_id
+    CacheClusterId = sort(aws_elasticache_replication_group.redis.member_clusters)[count.index]
+    CacheNodeId    = "0001"
   }
 
   alarm_actions = [
@@ -955,12 +976,13 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_memory_high" {
   ]
 
   tags = {
-    Name = "${local.project}-${local.env}-cwt-elc-memory-high-alarm"
+    Name = "${local.project}-${local.env}-cwt-elc-memory-high-${count.index + 1}-alarm"
   }
 }
 
 resource "aws_cloudwatch_metric_alarm" "elasticache_swap_high" {
-  alarm_name          = "${local.project}-${local.env}-cwt-elc-swap-high-alarm"
+  count               = aws_elasticache_replication_group.redis.num_cache_clusters
+  alarm_name          = "${local.project}-${local.env}-cwt-elc-swap-high-${count.index + 1}-alarm"
   alarm_description   = "Alarm when ElastiCache SwapUsage exceeds 50000000 bytes"
   comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods  = 2
@@ -973,7 +995,8 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_swap_high" {
   datapoints_to_alarm = 2
 
   dimensions = {
-    CacheClusterId = aws_elasticache_replication_group.redis.replication_group_id
+    CacheClusterId = sort(aws_elasticache_replication_group.redis.member_clusters)[count.index]
+    CacheNodeId    = "0001"
   }
 
   alarm_actions = [
@@ -985,7 +1008,7 @@ resource "aws_cloudwatch_metric_alarm" "elasticache_swap_high" {
   ]
 
   tags = {
-    Name = "${local.project}-${local.env}-cwt-elc-swap-high-alarm"
+    Name = "${local.project}-${local.env}-cwt-elc-swap-high-${count.index + 1}-alarm"
   }
 }
 
@@ -1270,7 +1293,7 @@ resource "aws_cloudwatch_metric_alarm" "synthetics_canary_check_access_top_page_
   period              = 300
   statistic           = "Average"
   threshold           = 90
-  treat_missing_data  = "notBreaching"
+  treat_missing_data  = "breaching"
   datapoints_to_alarm = 1
 
   dimensions = {
@@ -1304,7 +1327,7 @@ resource "aws_cloudwatch_metric_alarm" "synthetics_canary_check_input_top_page_f
   period              = 300
   statistic           = "Average"
   threshold           = 90
-  treat_missing_data  = "notBreaching"
+  treat_missing_data  = "breaching"
   datapoints_to_alarm = 1
 
   dimensions = {
