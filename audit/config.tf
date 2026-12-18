@@ -2,8 +2,8 @@
 # AWS Config
 # Reference: https://docs.aws.amazon.com/ja_jp/config/latest/developerguide/resource-config-reference.html
 # ===============================================================================
-resource "aws_config_configuration_recorder" "default" {
-  name     = "${local.project}-${local.env}-aws-cfg-default"
+resource "aws_config_configuration_recorder" "audit" {
+  name     = "${local.project}-${local.env}-aws-cfg-recorder-audit"
   role_arn = aws_iam_role.config.arn
 
   recording_group {
@@ -20,8 +20,8 @@ resource "aws_config_configuration_recorder" "default" {
   }
 }
 
-resource "aws_config_delivery_channel" "default" {
-  name           = "default"
+resource "aws_config_delivery_channel" "audit" {
+  name           = "${local.project}-${local.env}-aws-cfg-channel-audit"
   s3_bucket_name = aws_s3_bucket.config_logs.bucket
   sns_topic_arn  = aws_sns_topic.event_notifications_audit.arn
 
@@ -30,19 +30,19 @@ resource "aws_config_delivery_channel" "default" {
   }
 
   depends_on = [
-    aws_config_configuration_recorder.default,
+    aws_config_configuration_recorder.audit,
     aws_iam_role_policy_attachment.config,
     aws_s3_bucket_policy.config_logs,
     aws_sns_topic.event_notifications_audit
   ]
 }
 
-resource "aws_config_configuration_recorder_status" "default" {
-  name       = aws_config_configuration_recorder.default.name
+resource "aws_config_configuration_recorder_status" "audit" {
+  name       = aws_config_configuration_recorder.audit.name
   is_enabled = true
 
   depends_on = [
-    aws_config_delivery_channel.default,
+    aws_config_delivery_channel.audit,
   ]
 }
 
@@ -54,7 +54,7 @@ resource "aws_cloudformation_stack" "operational_best_practices_for_cis" {
   template_body = file("./files/config-cloudformation/Operational-Best-Practices-for-CIS.yaml")
 
   depends_on = [
-    aws_config_configuration_recorder.default,
+    aws_config_configuration_recorder.audit,
   ]
 }
 
@@ -67,7 +67,7 @@ resource "aws_config_config_rule" "s3_bucket_server_side_encryption_enabled" {
   }
 
   depends_on = [
-    aws_config_configuration_recorder.default,
+    aws_config_configuration_recorder.audit,
   ]
 }
 
@@ -80,7 +80,7 @@ resource "aws_config_config_rule" "s3_bucket_versioning_enabled" {
   }
 
   depends_on = [
-    aws_config_configuration_recorder.default,
+    aws_config_configuration_recorder.audit,
   ]
 }
 
@@ -93,6 +93,6 @@ resource "aws_config_config_rule" "rds_instance_public_access_check" {
   }
 
   depends_on = [
-    aws_config_configuration_recorder.default,
+    aws_config_configuration_recorder.audit,
   ]
 }
