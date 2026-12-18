@@ -3,7 +3,7 @@ hook_url_app = ""
 slack_workspace_id = ""
 slack_channel_id = ""
 
-# AWS EC2 Bastion Settings
+# Amazon EC2 Bastion Settings
 aws_key_pub_bastion = ""
 
 # AWS Secrets Manager Settings
@@ -11,7 +11,6 @@ dockerhub_username = ""
 dockerhub_password = ""
 
 # Amazon CloudFront Key-Value Store Settings
-# Set TF_VAR_cloudfront_origin_header_value outside this file; see README.
 basic_auth_username = ""
 basic_auth_password = ""
 

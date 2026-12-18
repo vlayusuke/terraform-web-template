@@ -57,16 +57,6 @@ variable "mysql_password" {
 # ================================================================================
 # Amazon CloudFront Origin Header Values Settings
 # ================================================================================
-variable "cloudfront_origin_header_value" {
-  type      = string
-  sensitive = true
-
-  validation {
-    condition     = can(regex("^[A-Za-z0-9]{32,128}$", var.cloudfront_origin_header_value))
-    error_message = "Use a randomly generated alphanumeric origin header value of 32 to 128 characters."
-  }
-}
-
 variable "cloudfront_origin_previous_header_values" {
   type      = list(string)
   sensitive = true
