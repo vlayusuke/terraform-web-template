@@ -100,7 +100,7 @@ resource "aws_lb_listener_rule" "main" {
   condition {
     http_header {
       http_header_name = "X-Origin-Verify"
-      values           = concat([var.cloudfront_origin_header_value], var.cloudfront_origin_previous_header_values)
+      values           = concat([random_password.cloudfront_custom_header_value.result], var.cloudfront_origin_previous_header_values)
     }
   }
 
@@ -139,7 +139,7 @@ resource "aws_lb_listener_rule" "naked" {
   condition {
     http_header {
       http_header_name = "X-Origin-Verify"
-      values           = concat([var.cloudfront_origin_header_value], var.cloudfront_origin_previous_header_values)
+      values           = concat([random_password.cloudfront_custom_header_value.result], var.cloudfront_origin_previous_header_values)
     }
   }
 
