@@ -25,7 +25,7 @@ resource "aws_cloudfront_distribution" "main" {
 
     custom_header {
       name  = "X-Origin-Verify"
-      value = var.cloudfront_origin_header_value
+      value = random_password.cloudfront_custom_header_value.result
     }
 
     custom_origin_config {
@@ -267,4 +267,16 @@ resource "aws_cloudfrontkeyvaluestore_key" "basic_auth_password" {
   key_value_store_arn = aws_cloudfront_key_value_store.basic_auth.arn
   key                 = "basic_auth_password"
   value               = var.basic_auth_password
+}
+
+
+# ===============================================================================
+# Amazon CloudFront Custom Header Value Generation
+# ===============================================================================
+resource "random_password" "cloudfront_custom_header_value" {
+  length  = 128
+  lower   = true
+  upper   = true
+  numeric = true
+  special = false
 }
