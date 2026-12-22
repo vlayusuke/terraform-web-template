@@ -22,8 +22,6 @@ resource "aws_instance" "ec2_bastion" {
     "files/startup_scripts/bastion.sh",
     {
       bastion_bucket = aws_s3_bucket.bastion.id
-      project        = local.project
-      environment    = local.env
     }
   )
 
