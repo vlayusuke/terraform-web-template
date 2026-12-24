@@ -43,7 +43,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "assets" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -240,7 +240,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "uploads" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -392,7 +392,7 @@ data "aws_iam_policy_document" "uploads_oac" {
       test     = "StringEquals"
       variable = "aws:SourceArn"
       values = [
-        aws_cloudfront_distribution.main.arn
+        aws_cloudfront_distribution.main.arn,
       ]
     }
   }
@@ -446,7 +446,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "alb_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -617,7 +617,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "vpc_flow_log" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -799,7 +799,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "ecs_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -942,7 +942,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "lambda_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -1124,7 +1124,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "aurora_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -1256,7 +1256,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "elasticache_logs"
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -1388,7 +1388,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "ses_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -1520,7 +1520,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "ses_event_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -1652,7 +1652,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "sns_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -1784,7 +1784,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "sns_event_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -1916,7 +1916,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "cognito_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2048,7 +2048,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "cloudfront_logs" 
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2180,7 +2180,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "waf_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2295,7 +2295,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "synthetics_artifa
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2373,7 +2373,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "synthetics_result
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2482,7 +2482,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "backup_reports" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2622,7 +2622,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "bastion" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2850,7 +2850,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "s3_server_access_
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -2987,7 +2987,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "source_backup_osa
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
@@ -3086,7 +3086,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "s3_logs" {
 
   rule {
     blocked_encryption_types = [
-      "SSE-C"
+      "SSE-C",
     ]
 
     apply_server_side_encryption_by_default {
