@@ -17,6 +17,11 @@ resource "aws_lambda_function" "lambda_log_error_alert_audit" {
     "arm64",
   ]
 
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.lambda_log_error_alert_audit.name
+  }
+
   environment {
     variables = {
       hook_url = var.audit_hook_url
@@ -46,11 +51,19 @@ data "archive_file" "lambda_log_error_alert_audit" {
 }
 
 resource "aws_lambda_permission" "lambda_cloudwatch_audit" {
-  statement_id  = "AllowExecutionFromCloudWatch"
+  statement_id  = "AllowExecutionFromCloudTrailLogs"
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.lambda_log_error_alert_audit.function_name
   principal     = "logs.${local.region}.amazonaws.com"
-  source_arn    = "arn:aws:logs:${local.region}:${data.aws_caller_identity.current.account_id}:log-group:*:*"
+  source_arn    = "${aws_cloudwatch_log_group.cloudtrail.arn}:*"
+}
+
+resource "aws_lambda_permission" "lambda_sns_audit" {
+  statement_id  = "AllowExecutionFromSNSLogs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.lambda_log_error_alert_audit.function_name
+  principal     = "logs.${local.region}.amazonaws.com"
+  source_arn    = "${aws_cloudwatch_log_group.sns.arn}:*"
 }
 
 
@@ -72,6 +85,11 @@ resource "aws_lambda_function" "lambda_root_login_monitoring" {
   architectures = [
     "arm64",
   ]
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.lambda_root_login_monitoring.name
+  }
 
   environment {
     variables = {
@@ -103,11 +121,11 @@ data "archive_file" "lambda_root_login_monitoring" {
 }
 
 resource "aws_lambda_permission" "lambda_root_login_monitoring" {
-  statement_id  = "AllowExecutionFromCloudWatch"
+  statement_id  = "AllowExecutionFromCloudTrailLogs"
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.lambda_root_login_monitoring.function_name
   principal     = "logs.${local.region}.amazonaws.com"
-  source_arn    = "${aws_cloudwatch_log_group.lambda_root_login_monitoring.arn}:*"
+  source_arn    = "${aws_cloudwatch_log_group.cloudtrail.arn}:*"
 }
 
 
@@ -129,6 +147,11 @@ resource "aws_lambda_function" "lambda_error" {
   architectures = [
     "arm64",
   ]
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.lambda_error.name
+  }
 
   environment {
     variables = {
@@ -158,15 +181,6 @@ data "archive_file" "lambda_error" {
   output_path = "${path.module}/artifacts/aud-lmd-lambda-error.zip"
 }
 
-resource "aws_lambda_permission" "lambda_error" {
-  statement_id  = "AllowExecutionFromCloudWatch"
-  action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.lambda_error.function_name
-  principal     = "logs.${local.region}.amazonaws.com"
-  source_arn    = "${aws_cloudwatch_log_group.lambda_error.arn}:*"
-}
-
-
 # ===============================================================================
 # AWS Lambda Function for Security Notice
 # ===============================================================================
@@ -185,6 +199,11 @@ resource "aws_lambda_function" "lambda_security_notice" {
   architectures = [
     "arm64",
   ]
+
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.lambda_security_notice.name
+  }
 
   environment {
     variables = {
@@ -212,12 +231,4 @@ data "archive_file" "lambda_security_notice" {
   type        = "zip"
   source_dir  = "${path.cwd}/files/lambda/lambda-security-notice"
   output_path = "${path.module}/artifacts/aud-lmd-lambda-security-notice.zip"
-}
-
-resource "aws_lambda_permission" "lambda_security_notice" {
-  statement_id  = "AllowExecutionFromCloudWatch"
-  action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.lambda_security_notice.function_name
-  principal     = "logs.${local.region}.amazonaws.com"
-  source_arn    = "${aws_cloudwatch_log_group.lambda_security_notice.arn}:*"
 }
