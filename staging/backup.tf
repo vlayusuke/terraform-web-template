@@ -1,5 +1,5 @@
 # ===============================================================================
-# AWS Backup (for Amazon Aurora at Tokyo and Osaka regions)
+# AWS Backup (for Amazon Aurora from ap-northeast-1 to ap-northeast-3)
 # https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-backups.html
 # ===============================================================================
 resource "aws_backup_vault" "aurora" {
@@ -108,6 +108,10 @@ resource "aws_backup_region_settings" "aurora" {
   }
 }
 
+
+# ===============================================================================
+# AWS Backup Notification Settings
+# ===============================================================================
 resource "aws_backup_report_plan" "aurora" {
   region      = local.region
   name        = "backup_report_plan_aurora"
@@ -149,7 +153,7 @@ resource "aws_backup_vault_notifications" "aurora" {
 
 
 # ===============================================================================
-# AWS Backup (for Amazon Aurora Settings at Osaka region)
+# AWS Backup (for Amazon Aurora Settings at ap-northeast-3)
 # ===============================================================================
 resource "aws_backup_vault" "aurora_osaka" {
   provider    = aws.osaka
@@ -160,6 +164,7 @@ resource "aws_backup_vault" "aurora_osaka" {
     aws_kms_key.backup_vault_osaka,
     aws_rds_cluster.aurora,
   ]
+
   tags = {
     Name = "${local.project}-${local.env}-backup-vault-aurora-osaka"
   }
