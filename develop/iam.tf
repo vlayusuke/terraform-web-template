@@ -2689,7 +2689,7 @@ data "aws_iam_policy_document" "ssh_login" {
       "ec2:DescribeTags",
     ]
     resources = [
-      "*",
+      aws_instance.ec2_bastion.arn,
     ]
   }
 }
