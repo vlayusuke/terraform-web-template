@@ -2732,13 +2732,17 @@ data "aws_iam_policy_document" "dlm_assume" {
     condition {
       test     = "StringEquals"
       variable = "aws:SourceAccount"
-      values   = [data.aws_caller_identity.current.account_id]
+      values = [
+        data.aws_caller_identity.current.account_id,
+      ]
     }
 
     condition {
       test     = "ArnLike"
       variable = "aws:SourceArn"
-      values   = ["arn:aws:dlm:${local.region}:${data.aws_caller_identity.current.account_id}:policy/*"]
+      values = [
+        "arn:aws:dlm:${local.region}:${data.aws_caller_identity.current.account_id}:policy/*",
+      ]
     }
   }
 }
