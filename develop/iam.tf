@@ -2331,24 +2331,13 @@ data "aws_iam_policy_document" "cloudwatch_synthetics" {
   }
 
   statement {
-    sid    = "ListBuckets"
-    effect = "Allow"
-    actions = [
-      "s3:ListAllMyBuckets",
-    ]
-    resources = [
-      "*",
-    ]
-  }
-
-  statement {
     sid    = "PublishSyntheticsMetrics"
     effect = "Allow"
     actions = [
       "cloudwatch:PutMetricData",
     ]
     resources = [
-      "*",
+      "arn:aws:cloudwatch:::*",
     ]
 
     condition {
@@ -2358,6 +2347,17 @@ data "aws_iam_policy_document" "cloudwatch_synthetics" {
         "CloudWatchSynthetics",
       ]
     }
+  }
+
+  statement {
+    sid    = "ListBuckets"
+    effect = "Allow"
+    actions = [
+      "s3:ListAllMyBuckets",
+    ]
+    resources = [
+      aws_s3_bucket.synthetics_results.arn,
+    ]
   }
 
   statement {
@@ -2728,6 +2728,18 @@ data "aws_iam_policy_document" "dlm_assume" {
         "dlm.amazonaws.com",
       ]
     }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = ["arn:aws:dlm:${local.region}:${data.aws_caller_identity.current.account_id}:policy/*"]
+    }
   }
 }
 
@@ -2742,42 +2754,6 @@ resource "aws_iam_policy" "dlm" {
 }
 
 data "aws_iam_policy_document" "dlm" {
-  statement {
-    sid    = "DLMFullAccess"
-    effect = "Allow"
-    actions = [
-      "dlm:*",
-    ]
-    resources = [
-      "*",
-    ]
-  }
-
-  statement {
-    sid    = "AllowPassRole"
-    effect = "Allow"
-    actions = [
-      "iam:PassRole",
-    ]
-    resources = [
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/AWSDataLifecycleManagerDefaultRole",
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/AWSDataLifecycleManagerDefaultRoleForAMIManagement",
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/service-role/AWSDataLifecycleManagerDefaultRole",
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/service-role/AWSDataLifecycleManagerDefaultRoleForAMIManagement",
-    ]
-  }
-
-  statement {
-    sid    = "AllowListRoles"
-    effect = "Allow"
-    actions = [
-      "iam:ListRoles",
-    ]
-    resources = [
-      "*",
-    ]
-  }
-
   statement {
     sid    = "ControlVolumesAndSnapshots"
     effect = "Allow"
@@ -2796,10 +2772,7 @@ data "aws_iam_policy_document" "dlm" {
       "ec2:DescribeSnapshotAttribute",
       "ec2:ModifySnapshotTier",
       "ec2:DescribeSnapshotTierStatus",
-      "ec2:DescribeRegions",
       "ec2:DescribeAvailabilityZones",
-      "kms:DescribeKey",
-      "kms:ListAliases",
     ]
     resources = [
       "*",
