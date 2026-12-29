@@ -2439,42 +2439,6 @@ data "aws_iam_policy_document" "backup_assume" {
   }
 }
 
-resource "aws_iam_policy" "backup" {
-  count  = length(aws_rds_cluster_instance.aurora)
-  name   = "${local.project}-${local.env}-iam-backup-policy"
-  policy = data.aws_iam_policy_document.backup[count.index].json
-
-  tags = {
-    Name = "${local.project}-${local.env}-iam-backup-policy"
-  }
-}
-
-data "aws_iam_policy_document" "backup" {
-  count = length(aws_rds_cluster_instance.aurora)
-
-  statement {
-    sid    = "BackupAccess"
-    effect = "Allow"
-    actions = [
-      "backup:StartBackupJob",
-      "backup:StopBackupJob",
-      "backup:ListBackupJobs",
-      "backup:GetBackupVaultAccessPolicy",
-      "backup:ListBackupVaults",
-    ]
-    resources = [
-      aws_rds_cluster.aurora.arn,
-      aws_rds_cluster_instance.aurora[count.index].arn,
-    ]
-  }
-}
-
-resource "aws_iam_role_policy_attachment" "backup" {
-  count      = length(aws_rds_cluster_instance.aurora)
-  role       = aws_iam_role.backup.name
-  policy_arn = aws_iam_policy.backup[count.index].arn
-}
-
 resource "aws_iam_role_policy_attachment" "backup_managed" {
   role       = aws_iam_role.backup.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
@@ -2504,40 +2468,6 @@ data "aws_iam_policy_document" "backup_restore_assume" {
       ]
     }
   }
-}
-
-resource "aws_iam_policy" "backup_restore" {
-  count  = length(aws_rds_cluster_instance.aurora)
-  name   = "${local.project}-${local.env}-iam-backup-restore-policy"
-  policy = data.aws_iam_policy_document.backup_restore[count.index].json
-
-  tags = {
-    Name = "${local.project}-${local.env}-iam-backup-restore-policy"
-  }
-}
-
-data "aws_iam_policy_document" "backup_restore" {
-  count = length(aws_rds_cluster_instance.aurora)
-
-  statement {
-    sid    = "BackupRestoreAccess"
-    effect = "Allow"
-    actions = [
-      "backup:StartRestoreJob",
-      "backup:ListRestoreJobs",
-      "backup:GetRecoveryPointRestoreMetadata",
-    ]
-    resources = [
-      aws_rds_cluster.aurora.arn,
-      aws_rds_cluster_instance.aurora[count.index].arn,
-    ]
-  }
-}
-
-resource "aws_iam_role_policy_attachment" "backup_restore" {
-  count      = length(aws_rds_cluster_instance.aurora)
-  role       = aws_iam_role.backup_restore.name
-  policy_arn = aws_iam_policy.backup_restore[count.index].arn
 }
 
 resource "aws_iam_role_policy_attachment" "backup_restore_managed" {
