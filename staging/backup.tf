@@ -3,10 +3,9 @@
 # https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-backups.html
 # ===============================================================================
 resource "aws_backup_vault" "aurora" {
-  region        = local.region
-  name          = "${local.project}-${local.env}-backup-vault-aurora"
-  kms_key_arn   = aws_kms_key.backup_vault.arn
-  force_destroy = true
+  region      = local.region
+  name        = "${local.project}-${local.env}-backup-vault-aurora"
+  kms_key_arn = aws_kms_key.backup_vault.arn
 
   depends_on = [
     aws_kms_key.backup_vault,
@@ -83,19 +82,17 @@ resource "aws_backup_plan" "aurora" {
 }
 
 resource "aws_backup_selection" "aurora" {
-  count        = length(aws_rds_cluster_instance.aurora)
   region       = local.region
   iam_role_arn = aws_iam_role.backup.arn
-  name         = "${local.project}-${local.env}-backup-selection-aurora-${count.index}"
+  name         = "${local.project}-${local.env}-backup-selection-aurora"
   plan_id      = aws_backup_plan.aurora.id
 
   resources = [
     aws_rds_cluster.aurora.arn,
-    aws_rds_cluster_instance.aurora[count.index].arn,
   ]
 
   depends_on = [
-    aws_iam_role.backup,
+    aws_iam_role_policy_attachment.backup_managed,
     aws_rds_cluster.aurora,
   ]
 }
@@ -176,20 +173,6 @@ resource "aws_backup_vault_lock_configuration" "aurora_osaka" {
   max_retention_days  = 365
   min_retention_days  = 30
   changeable_for_days = 7
-}
-
-resource "aws_backup_selection" "aurora_osaka" {
-  count        = length(aws_rds_cluster_instance.aurora)
-  provider     = aws.osaka
-  region       = local.region
-  iam_role_arn = aws_iam_role.backup.arn
-  name         = "${local.project}-${local.env}-backup-selection-aurora-osaka-${count.index}"
-  plan_id      = aws_backup_plan.aurora.id
-
-  resources = [
-    aws_rds_cluster.aurora.arn,
-    aws_rds_cluster_instance.aurora[count.index].arn,
-  ]
 }
 
 resource "aws_backup_region_settings" "aurora_osaka" {
