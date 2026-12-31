@@ -2444,6 +2444,32 @@ resource "aws_iam_role_policy_attachment" "backup_managed" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
 }
 
+resource "aws_iam_role_policy" "backup_kms" {
+  name = "${local.project}-${local.env}-iam-backup-kms-policy"
+  role = aws_iam_role.backup.id
+
+  policy = data.aws_iam_policy_document.backup_kms.json
+}
+
+data "aws_iam_policy_document" "backup_kms" {
+  statement {
+    sid    = "UseAuroraBackupKeys"
+    effect = "Allow"
+    actions = [
+      "kms:Decrypt",
+      "kms:Encrypt",
+      "kms:GenerateDataKey*",
+      "kms:ReEncrypt*",
+      "kms:DescribeKey",
+    ]
+    resources = [
+      aws_kms_key.aurora.arn,
+      aws_kms_key.backup_vault.arn,
+      aws_kms_key.backup_vault_osaka.arn,
+    ]
+  }
+}
+
 resource "aws_iam_role" "backup_restore" {
   name               = "${local.project}-${local.env}-iam-backup-restore-role"
   assume_role_policy = data.aws_iam_policy_document.backup_restore_assume.json
@@ -2722,6 +2748,39 @@ data "aws_iam_policy_document" "dlm" {
     resources = [
       "arn:aws:ec2:*::snapshot/*",
     ]
+  }
+
+  statement {
+    sid    = "UseEBSKey"
+    effect = "Allow"
+    actions = [
+      "kms:Decrypt",
+      "kms:DescribeKey",
+      "kms:GenerateDataKeyWithoutPlaintext",
+      "kms:ReEncrypt*",
+    ]
+    resources = [
+      aws_kms_key.ebs.arn,
+    ]
+  }
+
+  statement {
+    sid    = "CreateEBSKeyGrant"
+    effect = "Allow"
+    actions = [
+      "kms:CreateGrant",
+    ]
+    resources = [
+      aws_kms_key.ebs.arn,
+    ]
+
+    condition {
+      test     = "Bool"
+      variable = "kms:GrantIsForAWSResource"
+      values = [
+        "true",
+      ]
+    }
   }
 
   statement {
