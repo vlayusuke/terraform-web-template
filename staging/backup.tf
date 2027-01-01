@@ -93,6 +93,12 @@ resource "aws_backup_selection" "aurora" {
 
   depends_on = [
     aws_iam_role_policy_attachment.backup_managed,
+    aws_iam_role_policy.backup_kms,
+    aws_kms_key_policy.aurora,
+    aws_kms_key_policy.backup_vault_osaka,
+    aws_backup_vault_lock_configuration.aurora,
+    aws_backup_vault_lock_configuration.aurora_osaka,
+    aws_backup_region_settings.aurora,
     aws_rds_cluster.aurora,
   ]
 }
@@ -111,7 +117,7 @@ resource "aws_backup_region_settings" "aurora" {
 # ===============================================================================
 resource "aws_backup_report_plan" "aurora" {
   region      = local.region
-  name        = "backup_report_plan_aurora"
+  name        = "${replace(local.project, "-", "_")}_${local.env}_backup_report_plan_aurora"
   description = "Backup report plan for Amazon Aurora DB Instances to ap-northeast-3."
 
   report_delivery_channel {
@@ -141,10 +147,16 @@ resource "aws_backup_vault_notifications" "aurora" {
   backup_vault_name = aws_backup_vault.aurora.name
   sns_topic_arn     = aws_sns_topic.event_notifications.arn
 
+  depends_on = [
+    aws_sns_topic_policy.event_notifications,
+  ]
+
   backup_vault_events = [
     "BACKUP_JOB_STARTED",
     "BACKUP_JOB_COMPLETED",
     "BACKUP_JOB_FAILED",
+    "COPY_JOB_SUCCESSFUL",
+    "COPY_JOB_FAILED",
   ]
 }
 
