@@ -2542,6 +2542,39 @@ resource "aws_s3_bucket_policy" "backup_reports" {
 
 data "aws_iam_policy_document" "backup_reports_bucket_policy" {
   statement {
+    sid    = "AllowBackupReports"
+    effect = "Allow"
+    actions = [
+      "s3:PutObject",
+    ]
+    resources = [
+      "${aws_s3_bucket.backup_reports.arn}/*",
+    ]
+
+    principals {
+      type = "AWS"
+      identifiers = [
+        "*",
+      ]
+    }
+
+    condition {
+      test     = "ArnEquals"
+      variable = "aws:PrincipalArn"
+      values = [
+        "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/aws-service-role/reports.backup.amazonaws.com/AWSServiceRoleForBackupReports",
+      ]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "s3:x-amz-acl"
+      values = [
+        "bucket-owner-full-control",
+      ]
+    }
+  }
+  statement {
     sid    = "EnforceSSL"
     effect = "Deny"
     actions = [
