@@ -12,11 +12,11 @@
 
 Web3レイヤー構成によるWebアプリケーション向けのAWSリソースのうち、セキュリティ & コンプライアンス系のリソースと、それらに関連するリソースを、集約して実装しています。
 
-なお、原則として1つのAWSアカウントに対して、1つの`/audit`ディレクトリ内で実装しているセキュリティ & コンプライアンス系のAWSリソース等を構築することを想定して実装しています。
+なお、原則として1つのAWSアカウントに対して、1つの `/audit` ディレクトリ内で実装しているセキュリティ & コンプライアンス系のAWSリソース等を構築することを想定して実装しています。
 
-AWS CloudTrailはマルチリージョンで構成し、AWS Config, Amazon GuardDuty, Amazon Inspector及び検知通知は、大阪リージョン(ap-northeast-3)とバージニアリージョン(us-east-1)にも構築します。複数アカウントを利用する場合は、各アカウントに`/audit`を適用してください。
+AWS CloudTrailはマルチリージョンで構成し、AWS Config, Amazon GuardDuty, Amazon Inspector及び検知通知は、大阪リージョン(ap-northeast-3)とバージニア北部リージョン(us-east-1)にも構築します。複数アカウントを利用する場合は、各アカウントに `/audit` を適用してください。
 
-AWS CloudTrailのS3オブジェクト操作を記録する対象は、`audit/locals.tf`の`cloudtrail_s3_data_event_bucket_arns`で指定します。監査対象となるAWSアカウントに合わせて、S3バケットの`arn`を修正してください。
+AWS CloudTrailのS3オブジェクト操作を記録する対象は、 `/audit/locals.tf` の `cloudtrail_s3_data_event_bucket_arns` で指定します。監査対象となるAWSアカウントに合わせて、S3バケットの `arn` を修正してください。
 
 ### `/production`
 
@@ -39,7 +39,7 @@ Web3レイヤー構成によるWebアプリケーションの、開発環境を�
 
 ### PythonのVersionについて
 
-Pythonのバージョンは、macOS上で[Homebrew](https://brew.sh/)を用いてパッケージを管理している場合には、定期的にterminalで`brew outdated`コマンドを実行して、更新状況を能動的に確認し、適宜最新バージョンに追随するようにしてください。
+Pythonのバージョンは、macOS上で[Homebrew](https://brew.sh/)を用いてパッケージを管理している場合には、定期的にterminalで `brew outdated` コマンドを実行して更新状況を確認し、適宜最新バージョンに追随するようにしてください。
 
 ### Terraformや各種ProviderのVersion
 
@@ -73,14 +73,14 @@ Pythonのバージョンは、macOS上で[Homebrew](https://brew.sh/)を用い�
 
 ### コードを修正する際の注意点
 
-このテンプレートを格納しているGitHubリポジトリでは、GitHubユーザーに対してGPGキーによる認証を必須としています。この認証設定を有効にしていない場合はコミットやPull Requestの作成等を行うことができません。GPGキーによる認証を有効化する方法については、以下のGitHubドキュメントを参考にしてください。
+このテンプレートを開発しているGitHubリポジトリでは、GitHubユーザーに対してGPGキーによる認証を必須としています。この認証設定を有効にしていない場合はコミットやPull Requestの作成等を行うことができません。GPGキーによる認証を有効化する方法については、以下のGitHubドキュメントを参考にしてください。
 
 [新しいGPGキーを生成する - GitHubドキュメント](https://docs.github.com/ja/authentication/managing-commit-signature-verification/generating-a-new-gpg-key)
 
 ### Terraformコマンドを実行する際の注意点
 
-- Terraformコマンドを実行する前に、各ディレクトリの`terraform.tfvars.sample`に記載されている内容に従って、`terraform.tfvars`を実装してください。このテンプレートでは、サンプルとして、GitHubリモートリポジトリ上での管理対象としない代表的な値のみを実装しています。利用方法に応じて適宜修正を行なってください。
-- `base_locals.tf`の`# project info`セクションに設定している、`project`, `author`, `email`の値を修正してください。
+- Terraformコマンドを実行する前に、各ディレクトリの `terraform.tfvars.sample` に記載されている内容に従って、 `terraform.tfvars` を実装してください。このテンプレートでは、サンプルとして、GitHubリモートリポジトリ上での管理対象としない代表的な値のみを実装しています。利用方法に応じて適宜修正を行なってください。
+- `base_locals.tf` の `# project info` セクションに定義している、 `project` , `author` , `email` の値を修正してください。
 
 ## 環境構築準備手順
 
@@ -88,7 +88,7 @@ Pythonのバージョンは、macOS上で[Homebrew](https://brew.sh/)を用い�
 
 ### プロファイルの設定
 
-環境構築に利用するAWSアカウントのプロファイルの情報を、`~/.aws/config`と`~/.aws/credentials`に設定します。
+環境構築に利用するAWSアカウントのプロファイルの情報を、 `~/.aws/config` と `~/.aws/credentials` に設定します。
 
 #### `~/.aws/config`
 
@@ -109,13 +109,13 @@ aws_access_key_id = ********************
 aws_secret_access_key = ********************
 ```
 
-なお、Terraformコマンド実行時に利用するクレデンシャル情報(アクセスキー & シークレットアクセスキー)の管理については、`aws-vault`の利用も検討してください。
+なお、Terraformコマンド実行時に利用するクレデンシャル情報(アクセスキー & シークレットアクセスキー)の管理については、 `aws-vault` ライブラリの利用も検討してください。
 
 - [aws-vaultの使い方と仕組み](https://qiita.com/takuzo8679/items/6727f46b0aaf6df0a864)
 
 ### Terraformコマンドを実行する際に必要な事前準備
 
-Terraformコマンドを実行する前に、AWS CLIやTerraform CLIなどの必要なツールを、macOSデバイスまたはWindowsデバイスにインストールしてください。また、`terraform.tf`で実装している`terraform.tfstate`ファイルはS3バックエンドで保管するという設定にしているため、事前に各環境のAWSアカウントに紐づくAWSマネージメントコンソールの、Amazon S3コンソール上で、
+Terraformコマンドを実行する前に、AWS CLIやTerraform CLIなどの必要なツールを、macOSデバイスまたはWindowsデバイスにインストールしてください。また、 `terraform.tf` で実装している `terraform.tfstate` ファイルはS3バックエンドで保管するという設定にしているため、事前に各環境のAWSアカウントに紐づくAWSマネージメントコンソールの、Amazon S3コンソール上で、
 
 ```hcl:terraform.tf
 backend "s3" {
@@ -126,13 +126,13 @@ backend "s3" {
 }
 ```
 
-で設定している`bucket`ディレクティブと同じ名称のS3バケットを作成します(このS3バケットはTerraform管理外となります)。
+で定義する `bucket` ディレクティブと同じ名称のS3バケットを作成します(このS3バケットはTerraform管理外となります)。
 
-また、作成したS3バケットには、`key`プレフィックスを作成してください。Terraformコマンドの実行時には、作成した`key`プレフィックス内に`example-environment.terraform.tfstate`ファイルが作成されます。
+また、作成したS3バケットには、 `key` プレフィックスを作成してください。Terraformコマンドの実行時には、作成した `key` プレフィックス内に `example-environment.terraform.tfstate` ファイルが作成されます。
 
-> 注意: `audit/terraform.tf`のバックエンド設定では、Terraformの`data`や`output`を使って`bucket`名を動的に解決できません。`terraform init`コマンド実行時に`-backend-config="bucket=..."`引数を用いて、明示的にS3バケット名を指定してください。
+> 注意: `/audit/terraform.tf` のバックエンド設定では、Terraformの `data` や `output` を使って `bucket` 名を動的に解決することができません。 `terraform init` コマンド実行時に `-backend-config="bucket=..."` 引数を用いて、明示的にS3バケット名を指定してください。
 
-`audit/terraform.tf`での`terraform init`コマンド:
+`/audit/terraform.tf` での `terraform init` コマンド:
 
 ```bash
 terraform init \
@@ -142,11 +142,11 @@ terraform init \
   -backend-config="key=state/audit.terraform.tfstate"
 ```
 
-また、Amazon Q Developer in chat applications(AWS Chatbot)コンソールより、使用するチャットクライアントの初期設定を行い、有効化した上でワークスペースIDを取得できる状態にしてください。ワークスペースIDの値は、`terraform.tfvars`に設定します。
+また、Amazon Q Developer in chat applications(AWS Chatbot)コンソールより、使用するチャットクライアントの初期設定を行い、有効化した上でワークスペースIDを取得できる状態にしてください。ワークスペースIDの値は、各環境の `terraform.tfvars` に設定します。
 
 ### 複数のプラットフォームでTerraformコマンドを実行する際の注意点
 
-Terraformや各種Providerのバージョンのアップデートを行なうため、`terraform init -reconfigure`コマンドや`terraform init -upgrade`コマンドを実行する際に、macOSやWindowsなどの複数のプラットフォーム間で`.terraform.lock.hcl`に含まれるProviderのチェックサムの値がずれてしまうことを防止する目的で、`terraform plan`コマンドを実行する前に、Terminal上で必ず、以下のTerraformコマンドを実行してください。
+Terraformや各種Providerのバージョンのアップデートを行なうため、 `terraform init -reconfigure` コマンドや `terraform init -upgrade` コマンドを実行する際に、macOSやWindowsなどの複数のプラットフォーム間で `.terraform.lock.hcl` に含まれるProviderのチェックサムの値がずれてしまうことを防止する目的で、 `terraform plan` コマンドを実行する前に、Terminal上で必ず、以下のTerraformコマンドを実行してください。
 
 ```bash
 terraform providers lock \
@@ -161,17 +161,17 @@ terraform providers lock \
 
 ### 踏み台サーバー用EC2インスタンスのKey Pairの作成
 
-`terraform.tfvars`に設定する、踏み台サーバー用のEC2インスタンスのKey Pairの作成を行なってください。暗号化スイートは`ed25519`で固定とします。
+各環境の `terraform.tfvars` に設定する、踏み台サーバー用のEC2インスタンスのKey Pairの作成を行なってください。暗号化スイートは `ed25519` 固定とします。
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_terraform-web-template -C "Key Pair for terraform-web-template"
 ```
 
-なお、公開鍵のみを`terraform.tfvars`に設定します。秘密鍵の管理は独自でお願いいたします。
+なお、公開鍵のみを各環境の `terraform.tfvars` に設定します。秘密鍵の管理は独自でお願いいたします。
 
 ### 親ドメインへのDNSのNSレコード追加確認方法
 
-親ドメインに対して、発行されたDNSのNSレコードが追加されていることを確認する際は、Amazon Route 53の、NSレコードの発行が完了したタイミングで、Terminalより以下のコマンドを実行し、親ドメインへの追加確認をお願いします。`{env}`には、必要に応じて環境名を代入してください。
+親ドメインに対して、発行されたDNSのNSレコードが追加されていることを確認する際は、Amazon Route 53の、NSレコードの発行が完了したタイミングで、Terminalより以下のコマンドを実行し、親ドメインへの追加確認をお願いします。 `{env}` には、必要に応じて環境名を代入してください。
 
 ```bash
 dig +noall +answer {env}.app.example.org. ns
